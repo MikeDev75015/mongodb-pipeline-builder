@@ -71,6 +71,10 @@ jobs:
           command: |
             export GIT_AUTHOR_NAME="$USER_NAME" GIT_COMMITTER_NAME="$USER_NAME"
             export GIT_AUTHOR_EMAIL="$USER_EMAIL" GIT_COMMITTER_EMAIL="$USER_EMAIL"
+            # npm trusted publishing (OIDC): no NPM_TOKEN. @semantic-release/npm exchanges this
+            # CircleCI OIDC token for a short-lived publish token. The package's trusted publisher
+            # on npmjs.com must match this project and pipeline definition.
+            export NPM_ID_TOKEN=$(circleci run oidc get --claims '{"aud": "npm:registry.npmjs.org"}')
             npx semantic-release
       - slack/notify:
           event: fail
