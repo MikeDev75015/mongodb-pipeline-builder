@@ -88,5 +88,10 @@
   },
   "jestSonar": {
     "reportPath": "reports/sonar"
+  },
+  "overrides": {
+    "glob": "^14.0.7",
+    "minimatch": "^11.0.10",
+    "i18next": "^26.3.4"
   }
 }
