@@ -136,14 +136,38 @@ jobs:
             --manifest-file=.release-please-manifest.json
       - notify-fail
 
-  # Runs on main after release-please and publishes only when the release pull request was merged:
-  # its version is tagged and not on npm yet. A publication that failed is retried by the next
-  # pipeline on main (or by re-running this job).
+  # release (default): runs on main after release-please and publishes only when the release pull
+  # request was merged, i.e. its version is tagged and not on npm yet. A publication that failed
+  # is retried by the next pipeline on main (or by re-running this job).
+  # prerelease: runs on a vX.Y.Z-beta.N tag pushed by hand, whose commit holds that version in
+  # package.json (`npm version X.Y.Z-beta.N --no-git-tag-version`, commit, tag, push the tag), and
+  # publishes it under the "beta" dist-tag.
   publish:
     executor: node
+    parameters:
+      prerelease:
+        type: boolean
+        default: false
+      dist-tag:
+        type: string
+        default: latest
     steps:
       - checkout
-      - check-unpublished-release
+      - when:
+          condition: << parameters.prerelease >>
+          steps:
+            - run:
+                name: Check the tag is package.json's version
+                command: |
+                  VERSION=$(node -p "require('./package.json').version")
+                  if [ "$CIRCLE_TAG" != "v${VERSION}" ]; then
+                    echo "Tag $CIRCLE_TAG does not match package.json's version (${VERSION})."
+                    exit 1
+                  fi
+      - unless:
+          condition: << parameters.prerelease >>
+          steps:
+            - check-unpublished-release
       - install
       - run:
           name: Build
@@ -168,7 +192,7 @@ jobs:
           name: Publish on npm
           command: |
             export NPM_ID_TOKEN=$(circleci run oidc get --claims '{"aud": "npm:registry.npmjs.org"}')
-            npm publish ./dist --tag latest
+            npm publish ./dist --tag << parameters.dist-tag >>
       - notify-fail
       - notify-success
 
@@ -217,3 +241,16 @@ workflows:
           filters:
             branches:
               only: main
+      - publish:
+          name: publish-prerelease
+          prerelease: true
+          dist-tag: beta
+          context:
+            - GIT
+            - NPM
+            - SLACK
+          filters:
+            branches:
+              ignore: /.*/
+            tags:
+              only: /^v\d+\.\d+\.\d+-beta\.\d+$/
