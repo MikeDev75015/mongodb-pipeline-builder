@@ -10,9 +10,7 @@
     "test": "jest --runInBand",
     "test-cov": "jest --runInBand --coverage",
     "test:ci": "jest --ci --runInBand --coverage --testResultsProcessor=jest-sonar-reporter",
-    "compodoc": "npx compodoc -p tsconfig.json lib --theme postmark",
-    "release:check": "node scripts/should-release.mjs",
-    "release": "semantic-release"
+    "compodoc": "npx compodoc -p tsconfig.json lib --theme postmark"
   },
   "repository": {
     "type": "git",
@@ -44,15 +42,10 @@
     "@babel/preset-typescript": "^7.29.7",
     "@babel/runtime": "^7.29.7",
     "@compodoc/compodoc": "^2.0.0",
-    "@semantic-release/changelog": "^7.0.0",
-    "@semantic-release/exec": "^7.1.0",
-    "@semantic-release/git": "^11.0.1",
     "@types/jest": "^30.0.0",
-    "conventional-changelog-conventionalcommits": "^9.3.1",
     "jest": "^30.5.2",
     "jest-junit": "^17.0.0",
     "jest-sonar-reporter": "^2.0.0",
-    "semantic-release": "^25.0.9",
     "typescript": "^5.9.3"
   },
   "jest": {
