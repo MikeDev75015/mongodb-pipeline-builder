@@ -1,0 +1,26 @@
+# Dependency updates, grouped and monthly: one pull request a month carries the minor and patch
+# bumps (majors come one by one). Security updates still open as soon as an advisory lands.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+    ignore:
+      # A TypeScript major is a toolchain change, decided by hand.
+      - dependency-name: typescript
+        update-types:
+          - version-update:semver-major
+    groups:
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
+    labels:
+      - dependencies
+    # chore(deps) / chore(deps-dev): release-please publishes nothing for these. A bump that must
+    # reach the consumers of the package is retitled fix(deps) before it is merged.
+    commit-message:
+      prefix: chore
+      include: scope
