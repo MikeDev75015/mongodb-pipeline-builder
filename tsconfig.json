@@ -77,7 +77,10 @@
     "preserveConstEnums": true,
     "sourceMap": true,
     "allowSyntheticDefaultImports": true,
-    "experimentalDecorators": true
+    "experimentalDecorators": true,
+    // Only the ambient types the sources need: the @types/babel__* pulled in by Jest describe
+    // Babel 7 and do not compile next to the types Babel 8 ships.
+    "types": ["node", "jest"]
   },
   "include": ["lib/**/*"],
   "exclude": ["node_modules", "**/*.test.ts"]
